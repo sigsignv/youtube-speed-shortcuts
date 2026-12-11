@@ -17,24 +17,24 @@
     "zip:firefox": "wxt zip -b firefox"
   },
   "dependencies": {
-    "valibot": "^1.4.2"
+    "valibot": "^1.6.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.6",
-    "@wxt-dev/auto-icons": "^1.1.2",
+    "@biomejs/biome": "2.6.10",
+    "@wxt-dev/auto-icons": "^2.0.0",
     "typescript": "^7.0.2",
-    "vite": "^8.2.0",
-    "wxt": "^0.21.3"
+    "vite": "^8.4.2",
+    "wxt": "^0.21.5"
   },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "^11.20.0",
+      "version": "^12.0.0",
       "onFail": "download"
     },
     "runtime": {
       "name": "node",
-      "version": ">=24.0.0",
+      "version": "^26.0.0",
       "onFail": "error"
     }
   }
