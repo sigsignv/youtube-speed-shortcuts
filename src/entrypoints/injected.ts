@@ -5,7 +5,7 @@ import { createYouTubePlayer } from "~/utils/player";
 export default defineUnlistedScript(() => {
   onNavigateToWatchPage(() => {
     const listener = (event: KeyboardEvent) => {
-      if (event.isComposing || event.repeat || isEditableTarget(event.target)) {
+      if (event.defaultPrevented || event.isComposing || event.repeat) {
         return;
       }
 
@@ -14,6 +14,10 @@ export default defineUnlistedScript(() => {
       }
 
       if (!/^Digit\d$/.test(event.code)) {
+        return;
+      }
+
+      if (event.composedPath().some(isEditableTarget)) {
         return;
       }
 
@@ -41,10 +45,11 @@ export default defineUnlistedScript(() => {
   });
 });
 
-function isEditableTarget(target: EventTarget | null): boolean {
+function isEditableTarget(target: EventTarget): boolean {
   return (
     target instanceof HTMLInputElement ||
     target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLSelectElement ||
     (target instanceof HTMLElement && target.isContentEditable)
   );
 }
