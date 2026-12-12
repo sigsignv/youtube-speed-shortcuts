@@ -12,7 +12,7 @@ const YouTubePlayerSchema = v.object({
 
 const PlaybackRateSchema = v.pipe(v.number(), v.finite(), v.gtValue(0));
 
-export function createPlaybackRateController() {
+export function createYouTubePlayer() {
   const player = document.getElementById("movie_player");
   if (!v.is(YouTubePlayerSchema, player)) {
     throw new Error("could not find YouTube player");
@@ -65,7 +65,6 @@ export function createPlaybackRateController() {
 
   return {
     getAvailableRateMap,
-    getPlaybackRate,
     setPlaybackRate,
   };
 }

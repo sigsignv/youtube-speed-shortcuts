@@ -1,6 +1,6 @@
 import { defineUnlistedScript } from "#imports";
 import { onNavigateToWatchPage } from "~/utils/event";
-import { createPlaybackRateController } from "~/utils/player";
+import { createYouTubePlayer } from "~/utils/player";
 
 export default defineUnlistedScript(() => {
   onNavigateToWatchPage(() => {
@@ -17,15 +17,15 @@ export default defineUnlistedScript(() => {
         return;
       }
 
-      const controller = createPlaybackRateController();
+      const player = createYouTubePlayer();
 
-      const rate = controller.getAvailableRateMap().get(event.code);
+      const rate = player.getAvailableRateMap().get(event.code);
       if (rate === undefined) {
         return;
       }
 
       try {
-        controller.setPlaybackRate(rate);
+        player.setPlaybackRate(rate);
       } catch (error) {
         console.error("Failed to set playback rate:", error);
         return;
