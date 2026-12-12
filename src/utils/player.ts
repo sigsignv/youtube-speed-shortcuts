@@ -28,3 +28,19 @@ export function decreaseRateTo(player: YouTubePlayer, rate: number): void {
   // Simulate pressing the "<" key to decrease the playback rate
   player.handleGlobalKeyDown(188, true);
 }
+
+export function getPlaybackRateMap(player: YouTubePlayer): Map<string, number> {
+  const map = new Map<string, number>([["Digit0", 1.0]]);
+
+  try {
+    const availableRates = player.getAvailablePlaybackRates();
+    const targetRates = availableRates.filter((rate) => rate > 1.0);
+    targetRates.forEach((rate, index) => {
+      map.set(`Digit${index + 1}`, rate);
+    });
+  } catch (error) {
+    console.error("Failed to get available playback rates:", error);
+  }
+
+  return map;
+}

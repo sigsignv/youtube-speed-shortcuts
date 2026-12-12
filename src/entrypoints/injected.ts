@@ -3,6 +3,7 @@ import { onNavigateToWatchPage } from "~/utils/event";
 import {
   decreaseRateTo,
   findYouTubePlayer,
+  getPlaybackRateMap,
   increaseRateTo,
   type YouTubePlayer,
 } from "~/utils/player";
@@ -24,24 +25,20 @@ export default defineUnlistedScript(() => {
         return;
       }
 
-      const shortcutNumber = Number(event.code.slice(-1));
       const player = findYouTubePlayer();
       if (!player) {
         console.debug("Could not find YouTube player on watch page");
         return;
       }
 
-      if (shortcutNumber === 0) {
-        applyPlaybackRate(player, 1.0);
-        event.preventDefault();
-      } else {
-        const availablePlaybackRates = getAvailablePlaybackRates(player);
-        const targetRate = availablePlaybackRates[shortcutNumber - 1];
-        if (targetRate !== undefined) {
-          applyPlaybackRate(player, targetRate);
-          event.preventDefault();
-        }
+      const playbackRateMap = getPlaybackRateMap(player);
+      const targetRate = playbackRateMap.get(event.code);
+      if (targetRate === undefined) {
+        return;
       }
+
+      applyPlaybackRate(player, targetRate);
+      event.preventDefault();
     };
     document.addEventListener("keydown", listener);
 
@@ -50,16 +47,6 @@ export default defineUnlistedScript(() => {
     };
   });
 });
-
-function getAvailablePlaybackRates(player: YouTubePlayer): number[] {
-  try {
-    const availablePlaybackRates = player.getAvailablePlaybackRates();
-    return availablePlaybackRates.filter((rate) => rate > 1.0);
-  } catch (error) {
-    console.error("Failed to get available playback rates:", error);
-    return [];
-  }
-}
 
 function getPlaybackRate(player: YouTubePlayer): number | null {
   try {
