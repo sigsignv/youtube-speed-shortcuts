@@ -9,24 +9,28 @@ export default defineUnlistedScript(() => {
         return;
       }
 
-      if (
-        !event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.shiftKey ||
-        !/^Digit\d$/.test(event.code)
-      ) {
+      if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+        return;
+      }
+
+      if (!/^Digit\d$/.test(event.code)) {
         return;
       }
 
       const controller = createPlaybackRateController();
-      const rateMap = controller.getAvailableRateMap();
-      const targetRate = rateMap.get(event.code);
-      if (targetRate === undefined) {
+
+      const rate = controller.getAvailableRateMap().get(event.code);
+      if (rate === undefined) {
         return;
       }
 
-      controller.setPlaybackRate(targetRate);
+      try {
+        controller.setPlaybackRate(rate);
+      } catch (error) {
+        console.error("Failed to set playback rate:", error);
+        return;
+      }
+
       event.preventDefault();
     };
     document.addEventListener("keydown", listener);
