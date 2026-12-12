@@ -1,11 +1,9 @@
 import { defineUnlistedScript } from "#imports";
 import { onNavigateToWatchPage } from "~/utils/event";
 import {
-  decreaseRateTo,
+  applyPlaybackRate,
   findYouTubePlayer,
   getPlaybackRateMap,
-  increaseRateTo,
-  type YouTubePlayer,
 } from "~/utils/player";
 
 export default defineUnlistedScript(() => {
@@ -47,44 +45,6 @@ export default defineUnlistedScript(() => {
     };
   });
 });
-
-function getPlaybackRate(player: YouTubePlayer): number | null {
-  try {
-    return player.getPlaybackRate();
-  } catch (error) {
-    console.error("Failed to get current playback rate:", error);
-    return null;
-  }
-}
-
-function applyPlaybackRate(player: YouTubePlayer, targetRate: number): void {
-  const currentRate = getPlaybackRate(player);
-  if (currentRate === null) {
-    return;
-  }
-
-  try {
-    if (currentRate <= targetRate) {
-      increaseRateTo(player, targetRate);
-    } else {
-      decreaseRateTo(player, targetRate);
-    }
-  } catch (error) {
-    console.error("Failed to set playback rate:", error);
-  }
-
-  const actualRate = getPlaybackRate(player);
-  if (actualRate !== targetRate) {
-    console.warn(
-      `Playback rate not set correctly. Expected: ${targetRate}, Actual: ${actualRate}`,
-    );
-    try {
-      player.setPlaybackRate(targetRate);
-    } catch (error) {
-      console.error("Failed to set playback rate directly:", error);
-    }
-  }
-}
 
 function isEditableTarget(target: EventTarget | null): boolean {
   return (

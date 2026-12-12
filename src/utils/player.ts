@@ -44,3 +44,35 @@ export function getPlaybackRateMap(player: YouTubePlayer): Map<string, number> {
 
   return map;
 }
+
+export function applyPlaybackRate(
+  player: YouTubePlayer,
+  targetRate: number,
+): void {
+  const currentRate = player.getPlaybackRate();
+  if (currentRate === null) {
+    return;
+  }
+
+  try {
+    if (currentRate <= targetRate) {
+      increaseRateTo(player, targetRate);
+    } else {
+      decreaseRateTo(player, targetRate);
+    }
+  } catch (error) {
+    console.error("Failed to set playback rate:", error);
+  }
+
+  const actualRate = player.getPlaybackRate();
+  if (actualRate !== targetRate) {
+    console.warn(
+      `Playback rate not set correctly. Expected: ${targetRate}, Actual: ${actualRate}`,
+    );
+    try {
+      player.setPlaybackRate(targetRate);
+    } catch (error) {
+      console.error("Failed to set playback rate directly:", error);
+    }
+  }
+}
