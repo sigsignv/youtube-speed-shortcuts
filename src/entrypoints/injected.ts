@@ -14,12 +14,12 @@ export default defineUnlistedScript(() => {
         event.ctrlKey ||
         event.metaKey ||
         event.shiftKey ||
-        !/^\d$/.test(event.key)
+        !/^Digit\d$/.test(event.code)
       ) {
         return;
       }
 
-      const shortcutNumber = Number(event.key);
+      const shortcutNumber = Number(event.code.slice(-1));
       const player = findYouTubePlayer();
       if (!player) {
         console.debug("Could not find YouTube player on watch page");
