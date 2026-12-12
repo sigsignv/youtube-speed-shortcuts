@@ -10,11 +10,11 @@ const YouTubePlayerSchema = v.object({
   setPlaybackRate: v.custom<(rate: number) => void>(isFunction),
 });
 
-export type YouTubePlayer = v.InferInput<typeof YouTubePlayerSchema>;
+const PlaybackRateSchema = v.pipe(v.number(), v.finite(), v.gtValue(0));
 
 export function createPlaybackRateController() {
   const player = document.getElementById("movie_player");
-  if (!player || !v.is(YouTubePlayerSchema, player)) {
+  if (!v.is(YouTubePlayerSchema, player)) {
     throw new Error("could not find YouTube player");
   }
 
@@ -34,56 +34,38 @@ export function createPlaybackRateController() {
     return map;
   };
 
+  const increaseRateTo = (rate: number): void => {
+    player.setPlaybackRate(rate - 0.25);
+    // Simulate pressing the ">" key to increase the playback rate
+    player.handleGlobalKeyDown(190, true);
+  };
+
+  const decreaseRateTo = (rate: number): void => {
+    player.setPlaybackRate(rate + 0.25);
+    // Simulate pressing the "<" key to decrease the playback rate
+    player.handleGlobalKeyDown(188, true);
+  };
+
+  const getPlaybackRate = (): number => {
+    return v.parse(PlaybackRateSchema, player.getPlaybackRate());
+  };
+
+  const setPlaybackRate = (rate: number): void => {
+    const currentRate = getPlaybackRate();
+
+    if (currentRate <= rate) {
+      increaseRateTo(rate);
+    } else {
+      decreaseRateTo(rate);
+      if (rate !== getPlaybackRate()) {
+        increaseRateTo(rate);
+      }
+    }
+  };
+
   return {
     getAvailableRateMap,
+    getPlaybackRate,
+    setPlaybackRate,
   };
-}
-
-export function findYouTubePlayer(): YouTubePlayer | null {
-  const element = document.getElementById("movie_player");
-  return v.is(YouTubePlayerSchema, element) ? element : null;
-}
-
-export function increaseRateTo(player: YouTubePlayer, rate: number): void {
-  player.setPlaybackRate(rate - 0.25);
-  // Simulate pressing the ">" key to increase the playback rate
-  player.handleGlobalKeyDown(190, true);
-}
-
-export function decreaseRateTo(player: YouTubePlayer, rate: number): void {
-  player.setPlaybackRate(rate + 0.25);
-  // Simulate pressing the "<" key to decrease the playback rate
-  player.handleGlobalKeyDown(188, true);
-}
-
-export function applyPlaybackRate(
-  player: YouTubePlayer,
-  targetRate: number,
-): void {
-  const currentRate = player.getPlaybackRate();
-  if (currentRate === null) {
-    return;
-  }
-
-  try {
-    if (currentRate <= targetRate) {
-      increaseRateTo(player, targetRate);
-    } else {
-      decreaseRateTo(player, targetRate);
-    }
-  } catch (error) {
-    console.error("Failed to set playback rate:", error);
-  }
-
-  const actualRate = player.getPlaybackRate();
-  if (actualRate !== targetRate) {
-    console.warn(
-      `Playback rate not set correctly. Expected: ${targetRate}, Actual: ${actualRate}`,
-    );
-    try {
-      player.setPlaybackRate(targetRate);
-    } catch (error) {
-      console.error("Failed to set playback rate directly:", error);
-    }
-  }
 }

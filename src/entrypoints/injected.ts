@@ -1,10 +1,6 @@
 import { defineUnlistedScript } from "#imports";
 import { onNavigateToWatchPage } from "~/utils/event";
-import {
-  applyPlaybackRate,
-  createPlaybackRateController,
-  findYouTubePlayer,
-} from "~/utils/player";
+import { createPlaybackRateController } from "~/utils/player";
 
 export default defineUnlistedScript(() => {
   onNavigateToWatchPage(() => {
@@ -23,12 +19,6 @@ export default defineUnlistedScript(() => {
         return;
       }
 
-      const player = findYouTubePlayer();
-      if (!player) {
-        console.debug("Could not find YouTube player on watch page");
-        return;
-      }
-
       const controller = createPlaybackRateController();
       const rateMap = controller.getAvailableRateMap();
       const targetRate = rateMap.get(event.code);
@@ -36,7 +26,7 @@ export default defineUnlistedScript(() => {
         return;
       }
 
-      applyPlaybackRate(player, targetRate);
+      controller.setPlaybackRate(targetRate);
       event.preventDefault();
     };
     document.addEventListener("keydown", listener);
