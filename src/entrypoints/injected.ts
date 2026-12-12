@@ -1,6 +1,6 @@
 import { defineUnlistedScript } from "#imports";
 import { onNavigateToWatchPage } from "~/utils/event";
-import { findYouTubePlayer, type YouTubePlayerElement } from "~/utils/player";
+import { findYouTubePlayer, type YouTubePlayer } from "~/utils/player";
 
 export default defineUnlistedScript(() => {
   onNavigateToWatchPage(() => {
@@ -46,7 +46,7 @@ export default defineUnlistedScript(() => {
   });
 });
 
-function getAvailablePlaybackRates(player: YouTubePlayerElement): number[] {
+function getAvailablePlaybackRates(player: YouTubePlayer): number[] {
   try {
     const availablePlaybackRates = player.getAvailablePlaybackRates();
     return availablePlaybackRates.filter((rate) => rate > 1.0);
@@ -56,7 +56,7 @@ function getAvailablePlaybackRates(player: YouTubePlayerElement): number[] {
   }
 }
 
-function getPlaybackRate(player: YouTubePlayerElement): number | null {
+function getPlaybackRate(player: YouTubePlayer): number | null {
   try {
     return player.getPlaybackRate();
   } catch (error) {
@@ -65,10 +65,7 @@ function getPlaybackRate(player: YouTubePlayerElement): number | null {
   }
 }
 
-function applyPlaybackRate(
-  player: YouTubePlayerElement,
-  targetRate: number,
-): void {
+function applyPlaybackRate(player: YouTubePlayer, targetRate: number): void {
   const currentRate = getPlaybackRate(player);
   if (currentRate === null) {
     return;

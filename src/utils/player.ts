@@ -1,35 +1,18 @@
-export type YouTubePlayerElement = Element & {
-  handleGlobalKeyDown(keyCode: number, shiftKey?: boolean): void;
-  getAvailablePlaybackRates(): number[];
-  getPlaybackRate(): number;
-  setPlaybackRate(rate: number): void;
-};
+import * as v from "valibot";
 
-const requiredMethods = [
-  "handleGlobalKeyDown",
-  "getAvailablePlaybackRates",
-  "getPlaybackRate",
-  "setPlaybackRate",
-] as const;
+const isFunction = (value: unknown) => typeof value === "function";
 
-export function findYouTubePlayer(): YouTubePlayerElement | null {
-  const element = document.querySelector("#movie_player");
-  if (!element || !isYouTubePlayerElement(element)) {
-    return null;
-  }
+const YouTubePlayerSchema = v.object({
+  handleGlobalKeyDown:
+    v.custom<(keyCode: number, shiftKey?: boolean) => void>(isFunction),
+  getAvailablePlaybackRates: v.custom<() => number[]>(isFunction),
+  getPlaybackRate: v.custom<() => number>(isFunction),
+  setPlaybackRate: v.custom<(rate: number) => void>(isFunction),
+});
 
-  return element;
-}
+export type YouTubePlayer = v.InferInput<typeof YouTubePlayerSchema>;
 
-function isYouTubePlayerElement(
-  element: Element,
-): element is YouTubePlayerElement {
-  for (const methodName of requiredMethods) {
-    const method: unknown = Reflect.get(element, methodName);
-    if (typeof method !== "function") {
-      return false;
-    }
-  }
-
-  return true;
+export function findYouTubePlayer(): YouTubePlayer | null {
+  const element = document.getElementById("movie_player");
+  return v.is(YouTubePlayerSchema, element) ? element : null;
 }
