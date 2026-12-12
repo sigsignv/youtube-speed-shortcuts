@@ -1,6 +1,11 @@
 import { defineUnlistedScript } from "#imports";
 import { onNavigateToWatchPage } from "~/utils/event";
-import { findYouTubePlayer, type YouTubePlayer } from "~/utils/player";
+import {
+  decreaseRateTo,
+  findYouTubePlayer,
+  increaseRateTo,
+  type YouTubePlayer,
+} from "~/utils/player";
 
 export default defineUnlistedScript(() => {
   onNavigateToWatchPage(() => {
@@ -73,13 +78,9 @@ function applyPlaybackRate(player: YouTubePlayer, targetRate: number): void {
 
   try {
     if (currentRate <= targetRate) {
-      player.setPlaybackRate(targetRate - 0.25);
-      // Simulate pressing the ">" key to increase the playback rate
-      player.handleGlobalKeyDown(190, true);
+      increaseRateTo(player, targetRate);
     } else {
-      player.setPlaybackRate(targetRate + 0.25);
-      // Simulate pressing the "<" key to decrease the playback rate
-      player.handleGlobalKeyDown(188, true);
+      decreaseRateTo(player, targetRate);
     }
   } catch (error) {
     console.error("Failed to set playback rate:", error);

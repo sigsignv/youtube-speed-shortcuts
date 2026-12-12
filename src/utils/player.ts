@@ -16,3 +16,15 @@ export function findYouTubePlayer(): YouTubePlayer | null {
   const element = document.getElementById("movie_player");
   return v.is(YouTubePlayerSchema, element) ? element : null;
 }
+
+export function increaseRateTo(player: YouTubePlayer, rate: number): void {
+  player.setPlaybackRate(rate - 0.25);
+  // Simulate pressing the ">" key to increase the playback rate
+  player.handleGlobalKeyDown(190, true);
+}
+
+export function decreaseRateTo(player: YouTubePlayer, rate: number): void {
+  player.setPlaybackRate(rate + 0.25);
+  // Simulate pressing the "<" key to decrease the playback rate
+  player.handleGlobalKeyDown(188, true);
+}
