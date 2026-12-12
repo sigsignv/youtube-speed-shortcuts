@@ -12,6 +12,33 @@ const YouTubePlayerSchema = v.object({
 
 export type YouTubePlayer = v.InferInput<typeof YouTubePlayerSchema>;
 
+export function createPlaybackRateController() {
+  const player = document.getElementById("movie_player");
+  if (!player || !v.is(YouTubePlayerSchema, player)) {
+    throw new Error("could not find YouTube player");
+  }
+
+  const getAvailableRateMap = (): Map<string, number> => {
+    const map = new Map([["Digit0", 1.0]]);
+
+    try {
+      const rates = player.getAvailablePlaybackRates();
+      const availableRates = rates.filter((rate) => rate > 1.0);
+      availableRates.forEach((rate, index) => {
+        map.set(`Digit${index + 1}`, rate);
+      });
+    } catch (error) {
+      console.error("Failed to get available playback rates:", error);
+    }
+
+    return map;
+  };
+
+  return {
+    getAvailableRateMap,
+  };
+}
+
 export function findYouTubePlayer(): YouTubePlayer | null {
   const element = document.getElementById("movie_player");
   return v.is(YouTubePlayerSchema, element) ? element : null;
@@ -27,22 +54,6 @@ export function decreaseRateTo(player: YouTubePlayer, rate: number): void {
   player.setPlaybackRate(rate + 0.25);
   // Simulate pressing the "<" key to decrease the playback rate
   player.handleGlobalKeyDown(188, true);
-}
-
-export function getPlaybackRateMap(player: YouTubePlayer): Map<string, number> {
-  const map = new Map<string, number>([["Digit0", 1.0]]);
-
-  try {
-    const availableRates = player.getAvailablePlaybackRates();
-    const targetRates = availableRates.filter((rate) => rate > 1.0);
-    targetRates.forEach((rate, index) => {
-      map.set(`Digit${index + 1}`, rate);
-    });
-  } catch (error) {
-    console.error("Failed to get available playback rates:", error);
-  }
-
-  return map;
 }
 
 export function applyPlaybackRate(

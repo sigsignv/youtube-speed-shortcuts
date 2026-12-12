@@ -2,8 +2,8 @@ import { defineUnlistedScript } from "#imports";
 import { onNavigateToWatchPage } from "~/utils/event";
 import {
   applyPlaybackRate,
+  createPlaybackRateController,
   findYouTubePlayer,
-  getPlaybackRateMap,
 } from "~/utils/player";
 
 export default defineUnlistedScript(() => {
@@ -29,8 +29,9 @@ export default defineUnlistedScript(() => {
         return;
       }
 
-      const playbackRateMap = getPlaybackRateMap(player);
-      const targetRate = playbackRateMap.get(event.code);
+      const controller = createPlaybackRateController();
+      const rateMap = controller.getAvailableRateMap();
+      const targetRate = rateMap.get(event.code);
       if (targetRate === undefined) {
         return;
       }
