@@ -3,7 +3,12 @@ import { onNavigateToWatchPage } from "~/utils/event";
 import { createYouTubePlayer } from "~/utils/player";
 
 export default defineUnlistedScript(() => {
-  onNavigateToWatchPage(() => {
+  const script = document.currentScript;
+  if (!script) {
+    return;
+  }
+
+  const unsubscribe = onNavigateToWatchPage(() => {
     const listener = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.repeat) {
         return;
@@ -43,6 +48,8 @@ export default defineUnlistedScript(() => {
       document.removeEventListener("keydown", listener);
     };
   });
+
+  script.addEventListener("exit", unsubscribe, { once: true });
 });
 
 function isEditableTarget(target: EventTarget): boolean {
