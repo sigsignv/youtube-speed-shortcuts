@@ -5,7 +5,11 @@ export default defineContentScript({
   runAt: "document_start",
   allFrames: false,
 
-  async main() {
-    await injectScript("/injected.js");
+  async main(ctx) {
+    const { script } = await injectScript("/injected.js");
+
+    ctx.onInvalidated(() => {
+      script.dispatchEvent(new Event("exit"));
+    });
   },
 });
