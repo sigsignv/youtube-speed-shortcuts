@@ -26,6 +26,9 @@ export default defineConfig({
       : { ...baseManifest };
   },
   modules: ["@wxt-dev/auto-icons"],
+  autoIcons: {
+    baseIconPath: "assets/icon.svg",
+  },
   imports: false,
   srcDir: "src",
 });
