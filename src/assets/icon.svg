@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="512"
+  height="512"
+  viewBox="0 0 512 512"
+  role="img"
+  aria-label="Speed Shortcuts icon">
+  <circle cx="256" cy="256" r="240" fill="#FF0033" />
+  <path d="M118 372A180 180 0 1 1 394 372" fill="none" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round" />
+  <path d="M241 241L347 155Q362 145 367 161Q369 167 363 174L271 271Z" fill="#FFFFFF" />
+  <circle cx="256" cy="256" r="34" fill="#FFFFFF" />
+</svg>
